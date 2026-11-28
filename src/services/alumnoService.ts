@@ -6,6 +6,7 @@ import type {
   CreateCursoRequest,
   CursoDivisionTurno,
   Tutor,
+  UpdateAlumnoRequest,
 } from '@/types/alumno';
 
 export async function getAdminEstadisticas(signal?: AbortSignal): Promise<AdminEstadisticas> {
@@ -14,6 +15,25 @@ export async function getAdminEstadisticas(signal?: AbortSignal): Promise<AdminE
 
 export async function getAlumnos(signal?: AbortSignal): Promise<AlumnoApi[]> {
   return api.get<AlumnoApi[]>('/alumnos', { signal });
+}
+
+export async function getAlumno(id: string, signal?: AbortSignal): Promise<AlumnoApi> {
+  return api.get<AlumnoApi>(`/alumnos/${encodeURIComponent(id)}`, { signal });
+}
+
+export async function updateAlumno(
+  id: string,
+  request: UpdateAlumnoRequest,
+): Promise<AlumnoApi> {
+  return api.put<AlumnoApi>(`/alumnos/${encodeURIComponent(id)}`, request);
+}
+
+export async function inhabilitarAlumno(id: string | number): Promise<void> {
+  await api.patch<void>(`/alumnos/${id}/inhabilitar`);
+}
+
+export async function habilitarAlumno(id: string | number): Promise<void> {
+  await api.patch<void>(`/alumnos/${id}/habilitar`);
 }
 
 export async function getCursosDivisionTurno(signal?: AbortSignal): Promise<CursoDivisionTurno[]> {
@@ -49,6 +69,9 @@ export async function crearCursoDivisionTurno(request: CreateCursoRequest): Prom
   await api.post<void>('/cursoDivisionTurno', request);
 }
 
-export async function inhabilitarAlumno(id: string | number): Promise<void> {
-  await api.patch<void>(`/alumnos/${id}/inhabilitar`);
+export async function getTutoresByAlumno(
+  id: string,
+  signal?: AbortSignal,
+): Promise<Tutor[]> {
+  return api.get<Tutor[]>(`/alumnos/${encodeURIComponent(id)}/tutores`, { signal });
 }
