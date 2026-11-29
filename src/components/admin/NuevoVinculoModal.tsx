@@ -113,7 +113,6 @@ export default function NuevoVinculoModal({
       });
 
       setVinculoExitoso(res);
-      onVinculoCreado(res);
     } catch (err: unknown) {
       if (err instanceof ApiError && err.status === 422) {
         setErrorGeneral('Los datos enviados no son válidos o el vínculo ya se encuentra registrado.');
@@ -125,6 +124,13 @@ export default function NuevoVinculoModal({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleCerrar = () => {
+    if (vinculoExitoso) {
+      onVinculoCreado(vinculoExitoso);
+    }
+    onClose();
   };
 
   const copiarCodigo = async (codigo: string) => {
@@ -164,7 +170,7 @@ export default function NuevoVinculoModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleCerrar}
             className="rounded-lg p-1.5 text-secondary hover:bg-surface hover:text-neutral transition-colors cursor-pointer"
             aria-label="Cerrar modal"
           >
@@ -217,7 +223,7 @@ export default function NuevoVinculoModal({
             </div>
 
             <div className="flex justify-end pt-3 border-t border-border/50">
-              <Button title="Entendido y Cerrar" onClick={onClose} />
+              <Button title="Entendido y Cerrar" onClick={handleCerrar} />
             </div>
           </div>
         ) : (
