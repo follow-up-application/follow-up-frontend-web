@@ -5,6 +5,7 @@ export type Tutor = {
   dni: number;
   telephone: string;
   email: string;
+  activo?: boolean;
 };
 
 export type RegisterTutorRequest = {

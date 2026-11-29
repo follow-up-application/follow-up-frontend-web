@@ -85,6 +85,22 @@ export const MODULOS_ADMIN = [
     tone: 'primary' as const,
   },
   {
+    id: '12',
+    titulo: 'Cargar Tutor',
+    descripcion: 'Dar de alta un tutor o responsable legal.',
+    icon: UserPlus,
+    to: '/admin/tutores/nuevo',
+    tone: 'warning' as const,
+  },
+  {
+    id: '13',
+    titulo: 'Listado de Tutores',
+    descripcion: 'Gestionar el padrón de tutores y consultar alumnos vinculados.',
+    icon: Users,
+    to: '/admin/tutores',
+    tone: 'primary' as const,
+  },
+  {
     id: '3',
     titulo: 'Cargar Curso / División',
     descripcion: 'Crear un nuevo curso, división y turno.',
