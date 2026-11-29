@@ -10,10 +10,12 @@ import {
   Phone,
   Shield,
   UserCheck,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import NuevoVinculoModal from '@/components/admin/NuevoVinculoModal';
 import { getCursosDivisionTurno } from '@/services/cursoDivisionTurnoService';
 import { getAlumnosByTutor } from '@/services/tutorService';
 import type { AlumnoApi } from '@/types/alumno';
@@ -47,6 +49,15 @@ export default function TutorDetailModal({
   const [cargandoAlumnos, setCargandoAlumnos] = useState(false);
   const [errorAlumnos, setErrorAlumnos] = useState('');
   const [pestaña, setPestaña] = useState<'info' | 'alumnos'>('info');
+  const [modalNuevoVinculoAbierto, setModalNuevoVinculoAbierto] = useState(false);
+
+  const cargarAlumnos = (tutorId: string) => {
+    setCargandoAlumnos(true);
+    getAlumnosByTutor(tutorId)
+      .then((data) => setAlumnos(data))
+      .catch(() => setErrorAlumnos('Error al recargar alumnos vinculados'))
+      .finally(() => setCargandoAlumnos(false));
+  };
 
   useEffect(() => {
     if (!isOpen || !tutor) {
@@ -217,11 +228,21 @@ export default function TutorDetailModal({
                 <h3 className="text-xs font-bold uppercase tracking-wider text-secondary">
                   Alumnos Vinculados ({alumnos.length})
                 </h3>
-                {cargandoAlumnos && (
-                  <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
-                    <Loader2 className="size-3.5 animate-spin text-primary" /> Cargando alumnos...
-                  </span>
-                )}
+                <div className="flex items-center gap-2">
+                  {cargandoAlumnos && (
+                    <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
+                      <Loader2 className="size-3.5 animate-spin text-primary" /> Cargando...
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setModalNuevoVinculoAbierto(true)}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-primary text-white hover:bg-primary/90 shadow-2xs transition-colors cursor-pointer"
+                  >
+                    <UserPlus className="size-3.5" />
+                    <span>Vincular Alumno</span>
+                  </button>
+                </div>
               </div>
 
               {errorAlumnos && (
@@ -337,6 +358,17 @@ export default function TutorDetailModal({
           </div>
         </div>
       </div>
+
+      {/* Modal para Crear Nuevo Vínculo desde el Tutor (T46) */}
+      <NuevoVinculoModal
+        isOpen={modalNuevoVinculoAbierto}
+        onClose={() => setModalNuevoVinculoAbierto(false)}
+        tutorPreseleccionado={tutor}
+        onVinculoCreado={() => {
+          setModalNuevoVinculoAbierto(false);
+          if (tutor) cargarAlumnos(tutor.id);
+        }}
+      />
     </div>
   );
 }

@@ -1,8 +1,11 @@
 import {
+  AlertTriangle,
   BookOpen,
   Calendar,
+  Check,
   CheckCircle2,
   Clock,
+  Copy,
   Edit2,
   GraduationCap,
   IdCard,
@@ -10,18 +13,28 @@ import {
   Mail,
   Phone,
   Shield,
+  Trash2,
   UserCheck,
+  UserPlus,
   Users,
   UserX,
   X,
   XCircle,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { getAlumno, getTutoresByAlumno } from '@/services/alumnoService';
+import NuevoVinculoModal from '@/components/admin/NuevoVinculoModal';
+import { Button } from '@/components/ui';
+import { PALETA_AVATARES } from '@/data/admin';
+import { getAlumno } from '@/services/alumnoService';
 import { getInscripcionesByAlumno } from '@/services/inscripcionService';
 import { getMaterias } from '@/services/materiaService';
-import type { AlumnoApi, Tutor } from '@/types/alumno';
+import {
+  getTutoresByAlumno,
+  inhabilitarVinculo,
+} from '@/services/tutorAlumnoService';
+import type { AlumnoApi } from '@/types/alumno';
 import type { Inscripcion } from '@/types/inscripcion';
+import type { TutorVinculado } from '@/types/tutorAlumno';
 import { iniciales } from '@/utils/session';
 
 interface AlumnoDetailModalProps {
@@ -41,11 +54,26 @@ export default function AlumnoDetailModal({
   onToggleInhabilitar,
   inhabilitando = false,
 }: AlumnoDetailModalProps) {
-  const [tutores, setTutores] = useState<Tutor[]>([]);
+  const [tutores, setTutores] = useState<TutorVinculado[]>([]);
   const [inscripciones, setInscripciones] = useState<Inscripcion[]>([]);
   const [materiasMap, setMateriasMap] = useState<Map<number, string>>(new Map());
   const [cargandoRelaciones, setCargandoRelaciones] = useState(false);
   const [pestaña, setPestaña] = useState<'info' | 'tutores' | 'materias'>('info');
+
+  // Modales de Vínculo
+  const [modalNuevoVinculoAbierto, setModalNuevoVinculoAbierto] = useState(false);
+  const [vinculoAInhabilitar, setVinculoAInhabilitar] = useState<TutorVinculado | null>(null);
+  const [inhabilitandoVinculo, setInhabilitandoVinculo] = useState(false);
+  const [copiadoId, setCopiadoId] = useState<string | null>(null);
+
+  const cargarTutores = async (alumnoId: string) => {
+    try {
+      const data = await getTutoresByAlumno(alumnoId);
+      setTutores(data);
+    } catch {
+      // ignore
+    }
+  };
 
   useEffect(() => {
     if (!isOpen || !alumno) {
@@ -57,7 +85,7 @@ export default function AlumnoDetailModal({
     setCargandoRelaciones(true);
 
     Promise.all([
-      getTutoresByAlumno(alumno.id).catch(() => [] as Tutor[]),
+      getTutoresByAlumno(alumno.id).catch(() => [] as TutorVinculado[]),
       getInscripcionesByAlumno(alumno.id).catch(() => [] as Inscripcion[]),
       getAlumno(alumno.id).catch(() => null),
       getMaterias().catch(() => []),
@@ -93,6 +121,20 @@ export default function AlumnoDetailModal({
       return `${d}/${m}/${y}`;
     }
     return fecha;
+  };
+
+  const handleInhabilitarVinculo = async () => {
+    if (!vinculoAInhabilitar?.vinculo_id) return;
+    setInhabilitandoVinculo(true);
+    try {
+      await inhabilitarVinculo(vinculoAInhabilitar.vinculo_id);
+      setTutores((prev) => prev.filter((t) => t.id !== vinculoAInhabilitar.id));
+      setVinculoAInhabilitar(null);
+    } catch {
+      // ignore
+    } finally {
+      setInhabilitandoVinculo(false);
+    }
   };
 
   return (
@@ -249,38 +291,113 @@ export default function AlumnoDetailModal({
             </div>
           ) : pestaña === 'tutores' ? (
             <div className="space-y-3">
+              <div className="flex items-center justify-between pb-1">
+                <span className="text-xs font-semibold text-secondary uppercase tracking-wider">
+                  Tutores Vinculados
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setModalNuevoVinculoAbierto(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-primary text-white hover:bg-primary/90 shadow-2xs transition-colors cursor-pointer"
+                >
+                  <UserPlus className="size-3.5" />
+                  <span>Vincular Tutor</span>
+                </button>
+              </div>
+
               {tutores.length === 0 ? (
-                <div className="p-6 text-center rounded-xl bg-surface-container-lowest border border-outline-variant/60 text-xs text-on-surface-variant">
-                  <Users className="size-8 mx-auto text-outline mb-2 opacity-40" />
-                  No hay tutores vinculados actualmente para este alumno.
+                <div className="p-8 text-center rounded-xl bg-surface-container-lowest border border-outline-variant/60 text-xs text-on-surface-variant space-y-3">
+                  <Users className="size-8 mx-auto text-outline mb-1 opacity-40" />
+                  <p>No hay tutores vinculados actualmente para este alumno.</p>
+                  <Button
+                    title="Vincular Primer Tutor"
+                    onClick={() => setModalNuevoVinculoAbierto(true)}
+                    icon={<UserPlus className="size-3.5" />}
+                    className="mx-auto"
+                  />
                 </div>
               ) : (
                 tutores.map((t) => (
                   <div
                     key={t.id}
-                    className="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/60 flex items-start gap-3"
+                    className="p-3.5 rounded-xl bg-surface-container-lowest border border-outline-variant/60 flex items-start justify-between gap-3"
                   >
-                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 font-bold text-xs">
-                      {iniciales({ first_name: t.first_name, last_name: t.last_name })}
-                    </div>
-                    <div className="flex-1 min-w-0 text-xs space-y-1">
-                      <p className="font-bold text-on-surface truncate">
-                        {t.first_name} {t.last_name}
-                      </p>
-                      <p className="text-on-surface-variant">DNI: {formatearDni(t.dni)}</p>
-                      <div className="flex items-center gap-3 text-[11px] text-on-surface-variant pt-0.5">
-                        {t.telephone && (
-                          <span className="inline-flex items-center gap-1">
-                            <Phone className="size-3 text-primary" /> {t.telephone}
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <div
+                        className="flex size-10 shrink-0 items-center justify-center rounded-xl font-bold text-xs text-white shadow-xs"
+                        style={{
+                          backgroundColor:
+                            PALETA_AVATARES[
+                              Math.abs(t.first_name.charCodeAt(0) || 0) % PALETA_AVATARES.length
+                            ],
+                        }}
+                      >
+                        {iniciales({ first_name: t.first_name, last_name: t.last_name })}
+                      </div>
+                      <div className="flex-1 min-w-0 text-xs space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-bold text-on-surface truncate">
+                            {t.first_name} {t.last_name}
+                          </p>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary/10 text-primary capitalize">
+                            {t.relationship === 'madre'
+                              ? 'Madre'
+                              : t.relationship === 'padre'
+                                ? 'Padre'
+                                : t.otra_relacion || 'Tutor Legal'}
                           </span>
-                        )}
-                        {t.email && (
-                          <span className="inline-flex items-center gap-1 truncate">
-                            <Mail className="size-3 text-primary" /> {t.email}
-                          </span>
-                        )}
+                        </div>
+                        <p className="text-on-surface-variant">DNI: {formatearDni(t.dni)}</p>
+                        <div className="flex items-center gap-3 text-[11px] text-on-surface-variant pt-0.5 flex-wrap">
+                          {t.telephone && (
+                            <span className="inline-flex items-center gap-1">
+                              <Phone className="size-3 text-primary" /> {t.telephone}
+                            </span>
+                          )}
+                          {t.email && (
+                            <span className="inline-flex items-center gap-1 truncate">
+                              <Mail className="size-3 text-primary" /> {t.email}
+                            </span>
+                          )}
+                        </div>
+
+                        {t.codigo_institucional ? (
+                          <div className="flex items-center gap-1.5 pt-1">
+                            <span className="text-[11px] text-secondary">Código:</span>
+                            <code className="font-mono text-xs font-bold text-neutral bg-surface px-1.5 py-0.5 rounded border border-border">
+                              {t.codigo_institucional}
+                            </code>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(t.codigo_institucional || '');
+                                setCopiadoId(t.id);
+                                setTimeout(() => setCopiadoId(null), 2000);
+                              }}
+                              className="p-1 text-secondary hover:text-primary cursor-pointer rounded"
+                              title="Copiar código institucional"
+                            >
+                              {copiadoId === t.id ? (
+                                <Check className="size-3.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="size-3.5" />
+                              )}
+                            </button>
+                          </div>
+                        ) : null}
                       </div>
                     </div>
+
+                    {t.vinculo_id ? (
+                      <button
+                        type="button"
+                        onClick={() => setVinculoAInhabilitar(t)}
+                        title="Inhabilitar vínculo tutor-alumno"
+                        className="p-1.5 rounded-lg text-secondary hover:bg-rose-50 hover:text-rose-600 transition-colors cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    ) : null}
                   </div>
                 ))
               )}
@@ -378,6 +495,64 @@ export default function AlumnoDetailModal({
           </div>
         </div>
       </div>
+
+      {/* Modal para Crear Nuevo Vínculo (T46) */}
+      <NuevoVinculoModal
+        isOpen={modalNuevoVinculoAbierto}
+        onClose={() => setModalNuevoVinculoAbierto(false)}
+        alumnoPreseleccionado={alumno}
+        onVinculoCreado={() => {
+          setModalNuevoVinculoAbierto(false);
+          if (alumno) cargarTutores(alumno.id);
+        }}
+      />
+
+      {/* Modal de Confirmación para Inhabilitar Vínculo (T47) */}
+      {vinculoAInhabilitar ? (
+        <div
+          className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in duration-150"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl border border-border/50 p-6 space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="flex items-start gap-3.5">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-600">
+                <AlertTriangle className="size-6" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base font-bold text-neutral">
+                  ¿Inhabilitar vínculo tutor-alumno?
+                </h3>
+                <p className="text-xs text-secondary mt-1 leading-relaxed">
+                  Se desvinculará a <strong>{vinculoAInhabilitar.first_name} {vinculoAInhabilitar.last_name}</strong> como tutor de este alumno. El tutor ya no tendrá acceso a la información académica del alumno en el portal.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2 border-t border-border/50">
+              <Button
+                title="Cancelar"
+                variant="outline"
+                disabled={inhabilitandoVinculo}
+                onClick={() => setVinculoAInhabilitar(null)}
+              />
+              <Button
+                title={inhabilitandoVinculo ? 'Inhabilitando...' : 'Sí, inhabilitar'}
+                disabled={inhabilitandoVinculo}
+                onClick={handleInhabilitarVinculo}
+                className="bg-rose-600 hover:bg-rose-700 text-white"
+                icon={
+                  inhabilitandoVinculo ? (
+                    <Loader2 className="size-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="size-4" />
+                  )
+                }
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

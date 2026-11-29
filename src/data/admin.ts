@@ -1,4 +1,4 @@
-import { BookOpen, ClipboardCheck, GraduationCap, School, ShieldCheck, UserPlus, Users } from 'lucide-react';
+import { BookOpen, ClipboardCheck, GraduationCap, HeartHandshake, School, ShieldCheck, UserPlus, Users } from 'lucide-react';
 
 export const GRADOS = Array.from({ length: 9 }, (_, i) => ({
   value: String(i + 1),
@@ -99,6 +99,14 @@ export const MODULOS_ADMIN = [
     icon: Users,
     to: '/admin/tutores',
     tone: 'primary' as const,
+  },
+  {
+    id: '14',
+    titulo: 'Vínculos Tutor-Alumno',
+    descripcion: 'Consultar y administrar vínculos familiares, códigos institucionales e inhabilitaciones.',
+    icon: HeartHandshake,
+    to: '/admin/vinculos',
+    tone: 'success' as const,
   },
   {
     id: '3',
