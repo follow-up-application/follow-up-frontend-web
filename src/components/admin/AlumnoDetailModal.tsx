@@ -19,6 +19,7 @@ import {
 import { useEffect, useState } from 'react';
 import { getAlumno, getTutoresByAlumno } from '@/services/alumnoService';
 import { getInscripcionesByAlumno } from '@/services/inscripcionService';
+import { getMaterias } from '@/services/materiaService';
 import type { AlumnoApi, Tutor } from '@/types/alumno';
 import type { Inscripcion } from '@/types/inscripcion';
 import { iniciales } from '@/utils/session';
@@ -42,6 +43,7 @@ export default function AlumnoDetailModal({
 }: AlumnoDetailModalProps) {
   const [tutores, setTutores] = useState<Tutor[]>([]);
   const [inscripciones, setInscripciones] = useState<Inscripcion[]>([]);
+  const [materiasMap, setMateriasMap] = useState<Map<number, string>>(new Map());
   const [cargandoRelaciones, setCargandoRelaciones] = useState(false);
   const [pestaña, setPestaña] = useState<'info' | 'tutores' | 'materias'>('info');
 
@@ -58,8 +60,14 @@ export default function AlumnoDetailModal({
       getTutoresByAlumno(alumno.id).catch(() => [] as Tutor[]),
       getInscripcionesByAlumno(alumno.id).catch(() => [] as Inscripcion[]),
       getAlumno(alumno.id).catch(() => null),
+      getMaterias().catch(() => []),
     ])
-      .then(([tutoresData, inscripcionesData]) => {
+      .then(([tutoresData, inscripcionesData, _alumnoData, materiasData]) => {
+        const map = new Map<number, string>();
+        for (const m of materiasData) {
+          map.set(m.id, m.nombre);
+        }
+        setMateriasMap(map);
         setTutores(tutoresData);
         setInscripciones(inscripcionesData);
       })
@@ -292,10 +300,11 @@ export default function AlumnoDetailModal({
                   >
                     <div className="min-w-0">
                       <p className="font-bold text-on-surface truncate">
-                        Materia #{ins.materia_id}
+                        {materiasMap.get(ins.materia_id) ?? `Materia #${ins.materia_id}`}
                       </p>
                       <p className="text-[11px] text-on-surface-variant">
-                        Fecha: {formatearFecha(ins.fecha_inscripcion)}
+                        Materia ID #{ins.materia_id} &middot; Inscripción:{' '}
+                        {formatearFecha(ins.fecha_inscripcion)}
                       </p>
                     </div>
 

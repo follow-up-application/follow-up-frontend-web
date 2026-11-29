@@ -96,22 +96,31 @@ export default function AlumnosListPage() {
   // Filtrado reactivo
   const filtrados = useMemo(() => {
     const term = busqueda.trim().toLowerCase();
+    const termClean = term.replace(/[.\s]/g, '');
 
     return alumnos.filter((alumno) => {
-      // Filtro por texto (Nombre, Apellido, DNI, Usuario, Curso)
+      // Filtro por texto (Nombre, Apellido, DNI con y sin formato, Usuario, Curso)
       const fullName = `${alumno.first_name} ${alumno.last_name}`.toLowerCase();
+      const dniStr = String(alumno.dni);
+      const dniFormateado = formatearDni(alumno.dni).toLowerCase();
+
       const matchTexto =
         !term ||
         fullName.includes(term) ||
-        String(alumno.dni).includes(term) ||
+        dniStr.includes(termClean) ||
+        dniFormateado.includes(term) ||
         (alumno.username && alumno.username.toLowerCase().includes(term)) ||
         (alumno.curso_division && alumno.curso_division.toLowerCase().includes(term));
 
-      // Filtro por Curso
+      // Filtro por Curso (comparación tolerante y normalizada)
+      const alumnoCursoNorm = (alumno.curso_division || '').replace(/["'\s]/g, '').toLowerCase();
+      const filtroCursoNorm = filtroCurso.replace(/["'\s]/g, '').toLowerCase();
+
       const matchCurso =
         filtroCurso === 'todos' ||
         alumno.curso_division === filtroCurso ||
-        String(alumno.curso_division_turno_id) === filtroCurso;
+        String(alumno.curso_division_turno_id) === filtroCurso ||
+        alumnoCursoNorm === filtroCursoNorm;
 
       // Filtro por Estado
       const esActivo = alumno.activo !== false;
@@ -209,13 +218,13 @@ export default function AlumnosListPage() {
       ) : null}
 
       {/* Tarjetas de Métricas */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="flex items-center gap-3.5 p-4 rounded-xl bg-white border border-outline-variant/60 shadow-2xs">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
             <Users className="size-5" />
           </div>
-          <div>
-            <p className="text-2xs font-semibold uppercase tracking-wider text-secondary">
+          <div className="min-w-0 flex-1">
+            <p className="text-2xs font-semibold uppercase text-secondary">
               Total Alumnos
             </p>
             <p className="text-xl font-bold text-on-surface">{alumnos.length}</p>
@@ -226,8 +235,8 @@ export default function AlumnosListPage() {
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50">
             <UserCheck className="size-5" />
           </div>
-          <div>
-            <p className="text-2xs font-semibold uppercase tracking-wider text-secondary">
+          <div className="min-w-0 flex-1">
+            <p className="text-2xs font-semibold uppercase text-secondary">
               Alumnos Activos
             </p>
             <p className="text-xl font-bold text-emerald-700 dark:text-emerald-400">{totalActivos}</p>
@@ -238,8 +247,8 @@ export default function AlumnosListPage() {
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/50">
             <UserX className="size-5" />
           </div>
-          <div>
-            <p className="text-2xs font-semibold uppercase tracking-wider text-secondary">
+          <div className="min-w-0 flex-1">
+            <p className="text-2xs font-semibold uppercase text-secondary">
               Inhabilitados
             </p>
             <p className="text-xl font-bold text-rose-700 dark:text-rose-400">{totalInactivos}</p>
@@ -250,8 +259,8 @@ export default function AlumnosListPage() {
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/50">
             <School className="size-5" />
           </div>
-          <div>
-            <p className="text-2xs font-semibold uppercase tracking-wider text-secondary">
+          <div className="min-w-0 flex-1">
+            <p className="text-2xs font-semibold uppercase text-secondary">
               Cursos Activos
             </p>
             <p className="text-xl font-bold text-indigo-700 dark:text-indigo-400">{cursosUnicos}</p>
@@ -393,7 +402,7 @@ export default function AlumnosListPage() {
               <option value="todos">Todos los cursos</option>
               {cursos.length > 0 ? (
                 cursos.map((c) => (
-                  <option key={c.id} value={`${c.curso}° "${c.division}" - ${c.turno}`}>
+                  <option key={c.id} value={`${c.curso}°${c.division} - ${c.turno}`}>
                     {c.curso}° &quot;{c.division}&quot; - {c.turno}
                   </option>
                 ))
@@ -455,22 +464,22 @@ export default function AlumnosListPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-outline-variant/60 bg-surface-container/50 text-2xs font-bold uppercase tracking-wider text-secondary">
-                  <th scope="col" className="px-5 py-3.5">
+                  <th scope="col" className="px-4 py-3">
                     Alumno
                   </th>
-                  <th scope="col" className="px-4 py-3.5">
+                  <th scope="col" className="px-3 py-3">
                     DNI
                   </th>
-                  <th scope="col" className="px-4 py-3.5">
+                  <th scope="col" className="px-3 py-3">
                     Curso y División
                   </th>
-                  <th scope="col" className="px-4 py-3.5">
+                  <th scope="col" className="px-3 py-3">
                     Fecha Nac.
                   </th>
-                  <th scope="col" className="px-4 py-3.5">
+                  <th scope="col" className="px-3 py-3">
                     Estado
                   </th>
-                  <th scope="col" className="px-5 py-3.5 text-right">
+                  <th scope="col" className="px-4 py-3 text-right">
                     Acciones
                   </th>
                 </tr>
@@ -484,10 +493,10 @@ export default function AlumnosListPage() {
                       className="hover:bg-surface-container/30 transition-colors group"
                     >
                       {/* Columna Alumno */}
-                      <td className="px-5 py-3.5">
-                        <div className="flex items-center gap-3">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2.5">
                           <span
-                            className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white shadow-2xs"
+                            className="grid size-8.5 shrink-0 place-items-center rounded-full text-xs font-bold text-white shadow-2xs"
                             style={{
                               backgroundColor: PALETA_AVATARES[index % PALETA_AVATARES.length],
                             }}
@@ -498,34 +507,34 @@ export default function AlumnosListPage() {
                             })}
                           </span>
                           <div className="min-w-0">
-                            <p className="font-semibold text-on-surface truncate">
+                            <p className="font-semibold text-on-surface truncate leading-tight">
                               {alumno.first_name} {alumno.last_name}
                             </p>
-                            <p className="text-xs text-secondary truncate flex items-center gap-1">
-                              <span>@{alumno.username || 'sin-usuario'}</span>
+                            <p className="text-2xs text-secondary truncate">
+                              @{alumno.username || 'sin-usuario'}
                             </p>
                           </div>
                         </div>
                       </td>
 
                       {/* Columna DNI */}
-                      <td className="px-4 py-3.5 text-on-surface font-medium whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 text-xs text-secondary bg-surface-container px-2 py-0.5 rounded-md font-mono">
+                      <td className="px-3 py-3 text-on-surface font-medium whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1 text-xs text-secondary bg-surface-container px-2 py-0.5 rounded-md font-mono">
                           <IdCard className="size-3 text-secondary/70" />
                           {formatearDni(alumno.dni)}
                         </span>
                       </td>
 
                       {/* Columna Curso */}
-                      <td className="px-4 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
+                      <td className="px-3 py-3 whitespace-nowrap">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary">
                           <GraduationCap className="size-3.5 shrink-0" />
-                          {alumno.curso_division || 'Sin curso asignado'}
+                          {alumno.curso_division || 'Sin curso'}
                         </span>
                       </td>
 
                       {/* Columna Fecha Nacimiento */}
-                      <td className="px-4 py-3.5 text-secondary text-xs whitespace-nowrap">
+                      <td className="px-3 py-3 text-secondary text-xs whitespace-nowrap">
                         <span className="inline-flex items-center gap-1">
                           <Calendar className="size-3 text-secondary/60" />
                           {alumno.fecha_nacimiento || 'No registrada'}
@@ -533,14 +542,14 @@ export default function AlumnosListPage() {
                       </td>
 
                       {/* Columna Estado */}
-                      <td className="px-4 py-3.5 whitespace-nowrap">
+                      <td className="px-3 py-3 whitespace-nowrap">
                         {esActivo ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400">
                             <span className="size-1.5 rounded-full bg-emerald-500" />
                             Activo
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400">
                             <span className="size-1.5 rounded-full bg-rose-500" />
                             Inhabilitado
                           </span>
@@ -548,7 +557,7 @@ export default function AlumnosListPage() {
                       </td>
 
                       {/* Columna Acciones */}
-                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             type="button"
@@ -602,19 +611,19 @@ export default function AlumnosListPage() {
         </div>
       ) : (
         /* VISTA TARJETAS RESPONSIVE */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {filtrados.map((alumno, index) => {
             const esActivo = alumno.activo !== false;
             return (
               <div
                 key={alumno.id}
-                className="flex flex-col justify-between p-5 rounded-2xl bg-white border border-outline-variant/60 shadow-2xs hover:shadow-xs transition-shadow"
+                className="flex flex-col justify-between p-4.5 rounded-2xl bg-white border border-outline-variant/60 shadow-2xs hover:shadow-xs transition-shadow"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-3">
+                  <div className="flex items-start justify-between gap-2.5 mb-3">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <span
-                        className="grid size-11 shrink-0 place-items-center rounded-full text-sm font-bold text-white shadow-2xs"
+                        className="grid size-10 shrink-0 place-items-center rounded-full text-xs font-bold text-white shadow-2xs"
                         style={{
                           backgroundColor: PALETA_AVATARES[index % PALETA_AVATARES.length],
                         }}
@@ -624,27 +633,29 @@ export default function AlumnosListPage() {
                           last_name: alumno.last_name,
                         })}
                       </span>
-                      <div className="min-w-0">
-                        <p className="font-bold text-on-surface truncate">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-bold text-on-surface truncate text-sm leading-tight">
                           {alumno.first_name} {alumno.last_name}
                         </p>
-                        <p className="text-xs text-secondary truncate">
+                        <p className="text-2xs text-secondary truncate">
                           @{alumno.username || 'sin-usuario'}
                         </p>
                       </div>
                     </div>
 
-                    {esActivo ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400">
-                        <span className="size-1.5 rounded-full bg-emerald-500" />
-                        Activo
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400">
-                        <span className="size-1.5 rounded-full bg-rose-500" />
-                        Inactivo
-                      </span>
-                    )}
+                    <div className="shrink-0">
+                      {esActivo ? (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60 dark:bg-emerald-950/40 dark:text-emerald-400">
+                          <span className="size-1.5 rounded-full bg-emerald-500" />
+                          Activo
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-semibold bg-rose-50 text-rose-700 border border-rose-200/60 dark:bg-rose-950/40 dark:text-rose-400">
+                          <span className="size-1.5 rounded-full bg-rose-500" />
+                          Inactivo
+                        </span>
+                      )}
+                    </div>
                   </div>
 
                   <div className="space-y-2 py-2 border-y border-outline-variant/40 text-xs">
