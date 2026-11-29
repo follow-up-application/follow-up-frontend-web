@@ -102,11 +102,17 @@ export default function NuevoDocentePage() {
 
       navigate('/admin/docentes', { replace: true });
     } catch (err) {
-      setErrorGeneral(
-        err instanceof ApiError
-          ? err.message
-          : 'Ocurrió un error al guardar el docente en la base de datos.',
-      );
+      if (err instanceof ApiError) {
+        if (err.status === 422) {
+          setErrorGeneral(
+            err.message || 'Los datos ingresados son inválidos o el DNI ya se encuentra registrado en el sistema.',
+          );
+        } else {
+          setErrorGeneral(err.message || 'Error al guardar el docente en el sistema institucional.');
+        }
+      } else {
+        setErrorGeneral('Ocurrió un error inesperado al guardar el docente.');
+      }
     } finally {
       setSaving(false);
     }

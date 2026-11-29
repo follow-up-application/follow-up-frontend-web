@@ -3,6 +3,7 @@ export type Materia = {
   nombre: string;
   descripcion: string;
   curso_division_turno_id: number;
+  curso_division?: string;
   turno: string;
   docente_id: string;
   activo?: boolean;
