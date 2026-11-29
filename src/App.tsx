@@ -18,6 +18,9 @@ const AdminAlumnos = lazy(() => import('@/pages/admin/AlumnosListPage'));
 const AdminNuevoAlumno = lazy(() => import('@/pages/admin/NuevoAlumnoPage'));
 const AdminDocentes = lazy(() => import('@/pages/admin/DocentesListPage'));
 const AdminNuevoDocente = lazy(() => import('@/pages/admin/NuevoDocentePage'));
+const AdminTutoresList = lazy(() => import('@/pages/admin/TutoresListPage'));
+const AdminNuevoTutor = lazy(() => import('@/pages/admin/NuevoTutorPage'));
+const AdminCursosList = lazy(() => import('@/pages/admin/CursosListPage'));
 const AdminNuevoCurso = lazy(() => import('@/pages/admin/NuevoCursoPage'));
 const AdminMateriasList = lazy(() => import('@/pages/admin/MateriasListPage'));
 const AdminNuevaMateria = lazy(() => import('@/pages/admin/NuevaMateriaPage'));
@@ -84,6 +87,9 @@ export default function App() {
               <Route path="alumnos/nuevo" element={<AdminNuevoAlumno />} />
               <Route path="docentes" element={<AdminDocentes />} />
               <Route path="docentes/nuevo" element={<AdminNuevoDocente />} />
+              <Route path="tutores" element={<AdminTutoresList />} />
+              <Route path="tutores/nuevo" element={<AdminNuevoTutor />} />
+              <Route path="cursos" element={<AdminCursosList />} />
               <Route path="cursos/nuevo" element={<AdminNuevoCurso />} />
               <Route path="materias" element={<AdminMateriasList />} />
               <Route path="materias/nuevo" element={<AdminNuevaMateria />} />

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Alert, Button, FormField, Input, PageHeader, SelectInput } from '@/components/ui';
 import { DIVISIONES_CURSO, GRADOS, TURNOS } from '@/data/admin';
+import { ApiError } from '@/services/apiClient';
 import { crearCursoDivisionTurno } from '@/services/alumnoService';
 
 export default function NuevoCursoPage() {
@@ -44,9 +45,13 @@ export default function NuevoCursoPage() {
         turno,
         capacidad_maxima: Number(capacidad),
       });
-      navigate('/admin', { replace: true });
+      navigate('/admin/cursos', { replace: true });
     } catch (error) {
-      setErrorGeneral(error instanceof Error ? error.message : 'No se pudo crear el curso.');
+      if (error instanceof ApiError && error.status === 409) {
+        setErrorGeneral('Ya existe un curso registrado con el mismo grado, división y turno.');
+      } else {
+        setErrorGeneral(error instanceof Error ? error.message : 'No se pudo crear el curso.');
+      }
     } finally {
       setSaving(false);
     }
