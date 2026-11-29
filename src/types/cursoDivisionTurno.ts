@@ -4,6 +4,7 @@ export type CursoDivisionTurno = {
   division: string;
   turno: string;
   capacidad_maxima: number;
+  activo?: boolean;
 };
 
 export type CreateCursoDivisionTurnoRequest = {

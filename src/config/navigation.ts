@@ -64,6 +64,7 @@ export const NAV_BY_ROLE: Record<string, NavItem[]> = {
     { label: 'Cargar Docente', path: '/admin/docentes/nuevo', icon: School },
     { label: 'Listado de Docentes', path: '/admin/docentes', icon: School },
     { label: 'Cargar Curso / División', path: '/admin/cursos/nuevo', icon: GraduationCap },
+    { label: 'Listado de Cursos', path: '/admin/cursos', icon: GraduationCap },
     { label: 'Cargar Materia', path: '/admin/materias/nuevo', icon: BookOpen },
     { label: 'Listado de Materias', path: '/admin/materias', icon: BookOpen },
     { label: 'Inscripciones', path: '/admin/inscripciones', icon: ClipboardCheck },

@@ -93,6 +93,14 @@ export const MODULOS_ADMIN = [
     tone: 'success' as const,
   },
   {
+    id: '11',
+    titulo: 'Listado de Cursos',
+    descripcion: 'Consultar, editar, ver materias e inhabilitar cursos y divisiones.',
+    icon: GraduationCap,
+    to: '/admin/cursos',
+    tone: 'primary' as const,
+  },
+  {
     id: '4',
     titulo: 'Cargar Materia',
     descripcion: 'Registrar las materias disponibles en la escuela.',
