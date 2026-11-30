@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  ArrowLeft,
   Check,
   CheckCircle2,
   Copy,
@@ -18,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import NuevoVinculoModal from '@/components/admin/NuevoVinculoModal';
 import { Alert, Button, EmptyState, PageHeader } from '@/components/ui';
 import { PALETA_AVATARES } from '@/data/admin';
@@ -185,6 +187,13 @@ export default function VinculosListPage() {
         subtitle="Supervisión de relaciones parentales, tutela legal y códigos institucionales"
         actions={
           <div className="flex items-center gap-2">
+            <Link to="/admin/tutores">
+              <Button
+                title="Volver a Tutores"
+                variant="outline"
+                icon={<ArrowLeft className="size-4" />}
+              />
+            </Link>
             <Button
               title="Recargar"
               variant="outline"

@@ -5,6 +5,7 @@ import {
   Edit2,
   Eye,
   GraduationCap,
+  HeartHandshake,
   IdCard,
   LayoutGrid,
   List,
@@ -202,6 +203,13 @@ export default function AlumnosListPage() {
               disabled={loading}
               icon={<RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />}
             />
+            <Link to="/admin/vinculos">
+              <Button
+                title="Vínculos Tutor-Alumno"
+                variant="outline"
+                icon={<HeartHandshake className="size-4 text-primary" aria-hidden />}
+              />
+            </Link>
             <Link to="/admin/alumnos/nuevo">
               <Button title="Cargar Alumno" icon={<UserPlus className="size-4" aria-hidden />} />
             </Link>
