@@ -1,3 +1,4 @@
+import { GraduationCap, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, PageHeader, StatCard } from '@/components/ui';
@@ -19,20 +20,15 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    const controller = new AbortController();
-
-    getAdminEstadisticas(controller.signal)
+    getAdminEstadisticas()
       .then((data) => {
         setAlumnos(String(data.total_alumnos));
         setTutores(String(data.total_tutores));
         setError('');
       })
-      .catch((err: unknown) => {
-        if (err instanceof DOMException && err.name === 'AbortError') return;
+      .catch(() => {
         setError('No se pudieron cargar las estadísticas. Los valores pueden estar desactualizados.');
       });
-
-    return () => controller.abort();
   }, []);
 
   return (
@@ -45,8 +41,8 @@ export default function AdminDashboardPage() {
       {error ? <Alert variant="info" message={error} /> : null}
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2">
-        <StatCard label="Alumnos" value={alumnos} icon={MODULOS_ADMIN[1].icon} tone="primary" />
-        <StatCard label="Tutores" value={tutores} icon={MODULOS_ADMIN[2].icon} tone="success" />
+        <StatCard label="Alumnos" value={alumnos} icon={GraduationCap} tone="primary" />
+        <StatCard label="Tutores" value={tutores} icon={Users} tone="success" />
       </div>
 
       <h2 className="mb-4 text-lg font-bold text-neutral">Módulos de gestión</h2>

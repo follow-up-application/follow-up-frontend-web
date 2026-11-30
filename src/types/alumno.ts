@@ -38,8 +38,18 @@ export type AlumnoApi = {
   dni: number;
   username: string;
   curso_division: string;
+  curso_division_turno_id?: number;
   fecha_nacimiento: string;
   role: string;
+  activo?: boolean;
+};
+
+export type UpdateAlumnoRequest = {
+  first_name?: string;
+  last_name?: string;
+  dni?: number;
+  fecha_nacimiento?: string;
+  curso_division_turno_id?: number;
 };
 
 export type AdminEstadisticas = {
