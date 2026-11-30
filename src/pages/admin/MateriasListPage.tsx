@@ -453,7 +453,7 @@ export default function MateriasListPage() {
                   <th className="py-3 px-3">Turno</th>
                   <th className="py-3 px-3.5">Docente Titular</th>
                   <th className="py-3 px-3 text-center">Estado</th>
-                  <th className="py-3 px-3.5 text-right w-28">Acciones</th>
+                  <th className="py-3 px-3.5 text-right w-32 min-w-[110px]">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40">
@@ -478,7 +478,7 @@ export default function MateriasListPage() {
                           <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary font-bold">
                             <BookOpen className="size-4.5" />
                           </div>
-                          <div className="min-w-0 max-w-[200px] xl:max-w-xs">
+                          <div className="min-w-0 max-w-[180px] lg:max-w-[220px] xl:max-w-xs">
                             <p className="font-bold text-neutral truncate">{m.nombre}</p>
                             <p className="text-xs text-secondary truncate">
                               {m.descripcion || 'Sin descripción'}
@@ -538,7 +538,7 @@ export default function MateriasListPage() {
                         </span>
                       </td>
 
-                      <td className="py-2.5 px-3.5 text-right w-28 whitespace-nowrap">
+                      <td className="py-2.5 px-3.5 text-right w-32 min-w-[110px] whitespace-nowrap">
                         <div className="flex items-center justify-end gap-0.5">
                           <button
                             type="button"

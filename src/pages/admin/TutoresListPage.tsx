@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Edit2,
   Eye,
+  HeartHandshake,
   LayoutGrid,
   List,
   Loader2,
@@ -176,6 +177,14 @@ export default function TutoresListPage() {
             <RefreshCw className={`size-3.5 ${loading ? 'animate-spin' : ''}`} />
             Actualizar
           </button>
+          <Link
+            to="/admin/vinculos"
+            className="btn-outline inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold cursor-pointer text-primary border-primary/30 hover:bg-primary/5 transition"
+            title="Ver y gestionar vínculos familiares tutor-alumno"
+          >
+            <HeartHandshake className="size-4" />
+            Vínculos Tutor-Alumno
+          </Link>
           <Link
             to="/admin/tutores/nuevo"
             className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-primary-dark transition cursor-pointer"
